@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>万年历 · 农历 · 宜忌 · 法定节假日</title>
+  <meta name="description" content="iOS 风格的万年历：公历、农历、二十四节气、法定节假日与调休、今日宜忌、星座运势，支持日/月/年视图、深浅色模式、离线使用和添加到桌面。">
+  <meta name="theme-color" id="themeColorMeta" content="#F2F2F7">
+  <meta name="color-scheme" content="light dark">
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="万年历">
+
+  <script>
+    /* 主题引导：必须在样式加载前执行，避免深色闪屏 */
+    (function () {
+      try {
+        var pref = localStorage.getItem('wnl.theme.v1');
+        var theme = null;
+        if (pref === 'light' || pref === 'dark') {
+          theme = pref;
+        } else {
+          theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.style.colorScheme = theme;
+        var meta = document.getElementById('themeColorMeta');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#000000' : '#F2F2F7');
+      } catch (e) { /* 忽略 */ }
+    })();
+  </script>
+
+  <link rel="stylesheet" href="styles.css?v=1.3.2">
+  <script defer src="lunar.min.js?v=1.3.2"></script>
+  <script defer src="app.js?v=1.3.2"></script>
+</head>
+<body>
+  <a class="skip-link" href="#app">跳到主内容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-bar" id="homeBar">
+        <div class="brand" aria-label="万年历">
+          <span class="brand-seal" aria-hidden="true">历</span>
+          <span class="brand-name">万年历</span>
+        </div>
+        <div class="topbar-actions">
+          <button class="today-pill" id="todayBtn" type="button">今天</button>
+          <button class="icon-btn" id="settingsBtn" type="button" aria-label="打开设置" title="设置">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="topbar-bar settings-bar" id="settingsBar" hidden>
+        <button class="icon-btn back-btn" id="backBtn" type="button" aria-label="返回万年历" title="返回">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <span class="settings-bar-title">设置</span>
+        <span class="bar-spacer" aria-hidden="true"></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="app" id="app">
+    <div id="mainPage">
+    <h1 class="sr-only">万年历</h1>
+    <section class="hero" id="hero" aria-label="万年历主题">
+      <span class="hero-watermark" aria-hidden="true">历</span>
+      <span class="hero-orb hero-orb-a" aria-hidden="true"></span>
+      <span class="hero-orb hero-orb-b" aria-hidden="true"></span>
+
+      <div class="hero-top">
+        <div class="hero-eyebrow" id="heroEyebrow">2026年11月</div>
+        <div class="hero-ganzhi" id="heroGanzhi">丙午 · 马年</div>
+      </div>
+
+      <div class="hero-main">
+        <div class="hero-big-wrap">
+          <span class="hero-big" id="heroBig">25</span>
+          <span class="hero-unit" id="heroUnit">日</span>
+        </div>
+        <div class="hero-meta">
+          <div class="hero-week" id="heroWeek">星期三</div>
+          <div class="hero-lunar" id="heroLunar">农历十月十七</div>
+          <div class="hero-badges" id="heroBadges"></div>
+        </div>
+      </div>
+
+      <div class="hero-foot">
+        <span class="hero-foot-text" id="heroFoot">小雪 · 距大雪还有 12 天</span>
+        <span class="hero-foot-side" id="heroFootSide">第 329 天</span>
+      </div>
+      <div class="hero-progress" id="heroProgress" hidden><span></span></div>
+    </section>
+
+    <section class="panel calendar-panel" id="calendarPanel" aria-label="日历">
+      <div class="segmented" id="viewTabs" role="tablist" aria-label="切换日历视图">
+        <span class="seg-thumb" aria-hidden="true"></span>
+        <button class="seg-btn" type="button" role="tab" data-view="day" aria-selected="false">日</button>
+        <button class="seg-btn is-active" type="button" role="tab" data-view="month" aria-selected="true">月</button>
+        <button class="seg-btn" type="button" role="tab" data-view="year" aria-selected="false">年</button>
+      </div>
+
+      <div class="cal-nav">
+        <button class="cal-arrow" id="prevBtn" type="button" aria-label="上一个">‹</button>
+        <div class="cal-title-wrap">
+          <h2 class="cal-title" id="calTitle">2026年11月</h2>
+          <div class="cal-sub" id="calSub">第 48 周 · 星期三</div>
+        </div>
+        <button class="cal-arrow" id="nextBtn" type="button" aria-label="下一个">›</button>
+      </div>
+
+      <div class="view view-month" id="viewMonth">
+        <div class="weekdays" aria-hidden="true">
+          <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="is-weekend">六</span><span class="is-weekend">日</span>
+        </div>
+        <div class="month-grid" id="monthGrid" role="grid" aria-label="月历"></div>
+        <div class="legend" id="monthLegend" aria-label="图例"></div>
+      </div>
+
+      <div class="view view-day" id="viewDay" hidden>
+        <div class="week-strip" id="weekStrip" aria-label="本周日期"></div>
+        <div class="legend day-legend" id="dayLegend" aria-label="图例"></div>
+        <div class="day-glance" id="dayGlance"></div>
+      </div>
+
+      <div class="view view-year" id="viewYear" hidden>
+        <div class="legend year-legend" id="yearLegend" aria-label="图例"></div>
+        <div class="year-grid" id="yearGrid"></div>
+      </div>
+    </section>
+
+    <section class="panel detail-panel" id="detailPanel" aria-labelledby="detailTitle" aria-live="polite">
+      <div class="panel-heading">
+        <div>
+          <h2 id="detailTitle">农历 · 今日宜忌</h2>
+          <div class="panel-sub" id="detailDate">11月25日 · 星期三</div>
+        </div>
+        <span class="soft-pill" id="detailPill">今日</span>
+      </div>
+
+      <div class="detail-body" id="detailBody">
+        <div class="lunar-head">
+          <div class="lunar-big" id="lunarBig">十月十七</div>
+          <div class="lunar-sub" id="lunarSub">丙午年 · 马年 · 星期三</div>
+        </div>
+
+        <div class="fact-grid" id="factGrid"></div>
+
+        <div class="chip-section" id="festivalSection">
+          <div class="section-label">节日与节气</div>
+          <div class="chips" id="festivalChips"></div>
+        </div>
+
+        <div class="yiji-board" id="yijiSection">
+          <div class="yiji-row yiji-yi">
+            <span class="yiji-mark">宜</span>
+            <div class="yiji-main">
+              <div class="yiji-head"><span>今日宜</span><span class="yiji-count" id="yiCount"></span></div>
+              <div class="chips yiji-chips" id="yiChips"></div>
+            </div>
+          </div>
+          <div class="yiji-row yiji-ji">
+            <span class="yiji-mark">忌</span>
+            <div class="yiji-main">
+              <div class="yiji-head"><span>今日忌</span><span class="yiji-count" id="jiCount"></span></div>
+              <div class="chips yiji-chips" id="jiChips"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-extra" id="detailExtra"></div>
+        <div class="detail-empty" id="detailEmpty" hidden>
+          <div class="empty-glyph" aria-hidden="true">◌</div>
+          <p>已隐藏农历与节日信息</p>
+          <span>可在设置页「显示内容」中重新开启</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel horoscope-panel" id="horoscopePanel" aria-labelledby="horoTitle" hidden>
+      <div class="panel-heading">
+        <div>
+          <h2 id="horoTitle">星座运势</h2>
+          <div class="panel-sub" id="horoDate">今日 · 仅供娱乐</div>
+        </div>
+        <span class="soft-pill" id="horoSignPill">射手座</span>
+      </div>
+      <div id="horoBody"></div>
+    </section>
+
+    <footer class="footer">
+      <p>农历、节气、宜忌由 <a href="https://github.com/6tail/lunar-javascript" target="_blank" rel="noopener noreferrer">lunar-javascript</a> 在本机计算，离线可用；星座运势由本地算法生成，仅供娱乐。</p>
+      <p>法定节假日与调休依据国务院办公厅公告，优先尝试通过 <a href="https://timor.tech/api/holiday" target="_blank" rel="noopener noreferrer">timor.tech</a> 免费接口更新，失败时使用内置公告数据。<span id="dataStatus"></span></p>
+      <p class="copyright">© 2026 万年历 · 数据仅供参考</p>
+    </footer>
+    </div>
+
+    <div id="settingsPage" hidden>
+      <h1 class="sr-only">万年历设置</h1>
+      <div class="settings-hero">
+        <div class="settings-hero-title">设置</div>
+        <div class="settings-hero-sub">显示内容与外观，更改即时生效并记忆在本机</div>
+      </div>
+
+    <section class="panel settings-panel" aria-labelledby="settingsTitle">
+      <div class="panel-heading">
+        <div>
+          <h2 id="settingsTitle">显示内容</h2>
+          <div class="panel-sub">勾选后立即在日历中显示</div>
+        </div>
+        <button class="text-btn" id="resetOptions" type="button">恢复默认</button>
+      </div>
+      <div class="switch-list" id="settingsList"></div>
+      <p class="settings-note">设置会记忆在本机浏览器，不会上传。</p>
+    </section>
+
+    <section class="panel theme-panel" aria-labelledby="themeTitle">
+      <div class="panel-heading">
+        <div>
+          <h2 id="themeTitle">外观</h2>
+          <div class="panel-sub">网页、PWA 与添加到桌面均生效</div>
+        </div>
+        <span class="soft-pill" id="themeState">跟随系统</span>
+      </div>
+      <div class="segmented theme-seg" id="themeSeg" role="group" aria-label="外观模式选择">
+        <span class="seg-thumb" aria-hidden="true"></span>
+        <button class="seg-btn" type="button" data-theme-pref="system" aria-pressed="true">跟随系统</button>
+        <button class="seg-btn" type="button" data-theme-pref="light" aria-pressed="false">浅色</button>
+        <button class="seg-btn" type="button" data-theme-pref="dark" aria-pressed="false">深色</button>
+      </div>
+      <p class="settings-note">深浅色会跟随本机记忆，Windows / iOS / 安卓 / 鸿蒙等设备均可自动适配系统设置。</p>
+    </section>
+
+    <section class="panel about-panel" aria-labelledby="aboutTitle">
+      <div class="panel-heading">
+        <div>
+          <h2 id="aboutTitle">关于与数据说明</h2>
+          <div class="panel-sub">万年历 v1.3.0 · 纯静态 PWA</div>
+        </div>
+        <span class="soft-pill">离线可用</span>
+      </div>
+      <ul class="about-list">
+        <li>农历、二十四节气、宜忌：本机由 <a href="https://github.com/6tail/lunar-javascript" target="_blank" rel="noopener noreferrer">lunar-javascript</a>（MIT）计算。</li>
+        <li>法定节假日与调休：依据国务院办公厅公告，优先通过 <a href="https://timor.tech/api/holiday" target="_blank" rel="noopener noreferrer">timor.tech</a> 免费接口同步，不可用时使用内置公告数据。</li>
+        <li>星座运势：本地算法按日期与星座生成，仅供娱乐参考。</li>
+        <li>显示内容、外观与星座选择等设置均保存在本机浏览器，不会上传。</li>
+      </ul>
+      <p class="copyright about-copyright">© 2026 万年历 · 数据仅供参考</p>
+    </section>
+    </div>
+  </main>
+
+  <div class="install-banner" id="installBanner" hidden>
+    <img class="install-icon" src="icons/apple-touch-icon.png" alt="" width="42" height="42">
+    <div class="install-text">
+      <strong>将本站添加到桌面</strong>
+      <span>全屏使用，离线也能看</span>
+    </div>
+    <button class="install-add" id="installAdd" type="button">添加</button>
+    <button class="install-close" id="installClose" type="button" aria-label="关闭添加到桌面提示">×</button>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" hidden></div>
+
+  <section class="sheet" id="snoozeSheet" role="dialog" aria-modal="true" aria-labelledby="snoozeTitle" hidden>
+    <div class="sheet-grabber" aria-hidden="true"></div>
+    <h3 id="snoozeTitle">关闭「添加到桌面」提示？</h3>
+    <p class="sheet-desc">请选择暂停显示的时长，之后可随时在 Safari 中手动添加。</p>
+    <div class="sheet-actions">
+      <button class="sheet-btn" type="button" data-snooze="session">仅本次关闭</button>
+      <button class="sheet-btn" type="button" data-snooze="6h">6 小时内不再显示</button>
+      <button class="sheet-btn" type="button" data-snooze="1d">1 天内不再显示</button>
+      <button class="sheet-btn is-danger" type="button" data-snooze="forever">永远不再显示</button>
+      <button class="sheet-btn is-cancel" type="button" data-close-sheet>取消</button>
+    </div>
+  </section>
+
+  <section class="sheet guide-sheet" id="guideSheet" role="dialog" aria-modal="true" aria-labelledby="guideTitle" hidden>
+    <div class="sheet-grabber" aria-hidden="true"></div>
+    <div class="guide-app">
+      <img src="icons/apple-touch-icon.png" alt="" width="56" height="56">
+      <div>
+        <h3 id="guideTitle">添加到主屏幕</h3>
+        <p>万年历 · 像 App 一样使用</p>
+      </div>
+    </div>
+    <p class="sheet-desc guide-note">iOS / iPadOS 不允许网页自动添加，请按下面 3 步操作：</p>
+    <ol class="guide-steps">
+      <li>
+        <span class="step-num">1</span>
+        <span class="step-copy">点击 Safari 工具栏的「分享」按钮<small>iPhone 在底部，iPad 在顶部</small></span>
+        <span class="step-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 10H6.8A1.8 1.8 0 0 0 5 11.8v7.4A1.8 1.8 0 0 0 6.8 21h10.4a1.8 1.8 0 0 0 1.8-1.8v-7.4a1.8 1.8 0 0 0-1.8-1.8H16M12 3v11M12 3l-3.2 3.2M12 3l3.2 3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </li>
+      <li>
+        <span class="step-num">2</span>
+        <span class="step-copy">向下滑动，选择「添加到主屏幕」<small>图标是一个方框加号</small></span>
+        <span class="step-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22"><rect x="4.5" y="4.5" width="15" height="15" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8.5v7M8.5 12h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </span>
+      </li>
+      <li>
+        <span class="step-num">3</span>
+        <span class="step-copy">点击右上角「添加」<small>完成后即可从桌面直接打开</small></span>
+        <span class="step-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 12.2l2.4 2.4 4.8-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </li>
+    </ol>
+    <div class="guide-actions">
+      <button class="sheet-btn" id="copyLinkBtn" type="button">复制本站链接</button>
+      <button class="sheet-btn is-primary" type="button" data-close-sheet>我知道了</button>
+    </div>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript">请开启 JavaScript 以使用万年历。</div>
+  </noscript>
+</body>
+</html>
